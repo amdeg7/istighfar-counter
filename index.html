@@ -6,4 +6,51 @@
 <meta property='og:image' content='https://amdeg7.github.io/istighfar-counter/image.jpg'>
 <meta property='og:image:type' content='image/jpeg'>
 <meta property='og:image:alt' content='شعار عداد الاستغفار'>
-<style>body{margin:0;background:#102620;color:#fff;font:1.25rem system-ui;text-align:center;display:flex;flex-direction:column;min-height:100dvh}main{flex:1;display:grid}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}#tap{border:0;background:none;padding:2rem}strong{display:block;font-size:5rem}time{display:block;font-variant-numeric:tabular-nums;margin:1rem}footer{padding:1rem}#reset{background:#244b40;border:1px solid #8faca3;border-radius:.6rem;padding:.5rem 1rem}</style></head><body><main><button id='tap'><span>أستغفر الله</span><strong id='count'>0</strong><time id='elapsed' dir='ltr'>00:00:00</time><span id='hint'>اضغط لبدء الوقت وتسجيل أول استغفار</span></button></main><footer><button id='reset'>تصفير العداد والوقت</button></footer><script>let n=0,start=null;const $=id=>document.getElementById(id);function render(){let s=start===null?0:Math.floor((performance.now()-start)/1000);$('elapsed').textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':');$('count').textContent=n;$('hint').textContent=n?'كل ضغطة تُحسب استغفارًا واحدًا':'اضغط لبدء الوقت وتسجيل أول استغفار'}$('tap').onclick=()=>{if(start===null)start=performance.now();n++;render()};$('reset').onclick=()=>{n=0;start=null;render()};setInterval(render,200);</script></body></html>
+<style>body{margin:0;background:#102620;color:#fff;font:1.25rem system-ui;text-align:center;display:flex;flex-direction:column;min-height:100dvh}main{flex:1;display:grid}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}#tap{border:0;background:none;padding:2rem}strong{display:block;font-size:5rem}time{display:block;font-variant-numeric:tabular-nums;margin:1rem}footer{padding:1rem}#reset{background:#244b40;border:1px solid #8faca3;border-radius:.6rem;padding:.5rem 1rem}</style></head><body><main><button id='tap'><span>أستغفر الله</span><strong id='count'>0</strong><time id='elapsed' dir='ltr'>00:00:00</time><span id='hint'>اضغط لبدء الوقت وتسجيل أول استغفار</span></button></main><footer><button id='reset'>تصفير العداد والوقت</button></footer><script>
+const key='istighfar-counter:progress:v1';
+const $=id=>document.getElementById(id);
+let n=0, accumulated=0, start=null;
+try {
+  const saved=JSON.parse(localStorage.getItem(key));
+  if (saved && Number.isSafeInteger(saved.count) && saved.count>=0 && Number.isFinite(saved.elapsedMs) && saved.elapsedMs>=0) {
+    n=saved.count;
+    accumulated=saved.elapsedMs;
+  }
+} catch {}
+function elapsed(){return accumulated+(start===null?0:performance.now()-start);}
+function save(){
+  try {localStorage.setItem(key,JSON.stringify({count:n,elapsedMs:elapsed()}));} catch {}
+}
+function render(){
+  const s=Math.floor(elapsed()/1000);
+  $('elapsed').textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':');
+  $('count').textContent=n;
+  $('hint').textContent=!n?'اضغط لبدء الوقت وتسجيل أول استغفار':start===null?'الوقت متوقف؛ اضغط لمتابعة العدّ والوقت':'كل ضغطة تُحسب استغفارًا واحدًا';
+}
+function pause(){
+  if(start===null)return;
+  accumulated=elapsed();
+  start=null;
+  save();
+  render();
+}
+$('tap').onclick=()=>{
+  if(document.hidden)return;
+  if(start===null)start=performance.now();
+  n++;
+  save();
+  render();
+};
+$('reset').onclick=()=>{
+  n=0;
+  accumulated=0;
+  start=null;
+  save();
+  render();
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+window.addEventListener('pagehide',pause);
+setInterval(()=>{if(start!==null&&!document.hidden)render();},200);
+setInterval(()=>{if(start!==null&&!document.hidden)save();},1000);
+render();
+</script></body></html>
