@@ -1,7 +1,7 @@
 <!doctype html><html lang='ar' dir='rtl'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>عداد الاستغفار</title>
 <meta property='og:type' content='website'>
 <meta property='og:title' content='عداد الاستغفار'>
-<meta property='og:description' content='عدّاد استغفار مع مؤقّت يبدأ من أول لمسة.'>
+<meta property='og:description' content='عدّاد استغفار مع مؤقّت أبدأ مع أول ضغطة.'>
 <meta property='og:url' content='https://amdeg7.github.io/istighfar-counter/'>
 <meta property='og:image' content='https://amdeg7.github.io/istighfar-counter/image.jpg'>
 <meta property='og:image:type' content='image/jpeg'>
@@ -25,7 +25,7 @@ function render(){
   const s=Math.floor(elapsed()/1000);
   $('elapsed').textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':');
   $('count').textContent=n;
-  $('hint').textContent=!n?'اضغط لبدء الوقت وتسجيل أول استغفار':start===null?'الوقت متوقف؛ اضغط لمتابعة العدّ والوقت':'كل ضغطة تُحسب استغفارًا واحدًا';
+  $('hint').textContent=!n?'اضغط لبدء الوقت وتسجيل أول استغفار':start===null?'الوقت متوقف؛ اضغط لمتابعة العدّ والوقت':'ضغطة واحدة مع كل استغفارً';
 }
 function pause(){
   if(start===null)return;
